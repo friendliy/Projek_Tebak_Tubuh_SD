@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tebak Anggota Tubuh</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+    <meta name="theme-color" content="#1e3a8a">
+</head>
+<body>
+    <div class="container">
+        <h1>🧠 Tebak Anggota Tubuh</h1>
+        <p>Pilih nama bagian tubuh yang sesuai dengan gambar!</p>
+
+        <div id="game">
+            <div id="emoji" class="emoji"></div>
+            <div class="choices" id="choices"></div>
+            <div id="feedback"></div>
+        </div>
+
+        <button class="next-btn" onclick="nextQuestion()">Soal Berikutnya ➜</button>
+    </div>
+
+    <script>
+    const bodyParts = { body_parts,tojson, safe };
+        let current = null;
+
+        function shuffle(arr) {
+            return arr.map(x => ({val: x, sort: Math.random()}))
+                      .sort((a, b) => a.sort - b.sort)
+                      .map(x => x.val);
+        }
+
+        function nextQuestion() {
+            const random = bodyParts[Math.floor(Math.random() * bodyParts.length)];
+            current = random;
+            document.getElementById("emoji").textContent = random.emoji;
+            document.getElementById("feedback").textContent = "";
+
+            let wrongs = shuffle(bodyParts.filter(p => p.id !== random.id)).slice(0, 3);
+            let options = shuffle([random, ...wrongs]);
+
+            const choicesDiv = document.getElementById("choices");
+            choicesDiv.innerHTML = "";
+            options.forEach(opt => {
+                let btn = document.createElement("button");
+                btn.className = "choice";
+                btn.textContent = opt.label;
+                btn.onclick = () => checkAnswer(opt);
+                choicesDiv.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(opt) {
+            const feedback = document.getElementById("feedback");
+            const buttons = document.querySelectorAll(".choice");
+            buttons.forEach(b => {
+                if (b.textContent === current.label) {
+                    b.classList.add("correct");
+                } else if (b.textContent === opt.label) {
+                    b.classList.add("wrong");
+                }
+                b.disabled = true;
+            });
+
+            if (opt.id === current.id) {
+                feedback.textContent = "Benar! 🎉";
+                feedback.style.color = "green";
+            } else {
+                feedback.textContent = `Salah! Jawaban: ${current.label}`;
+                feedback.style.color = "red";
+            }
+        }
+
+        nextQuestion();
+    </script>
+</body>
+</html>
